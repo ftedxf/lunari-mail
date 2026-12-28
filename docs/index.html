@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lunari Mail · Mails Temporales @lunarihcf.cc</title>
+    <meta
+      name="description"
+      content="Sistema privado de correos temporales propios bajo el dominio lunarihcf.cc."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+    <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+              <path d="m22 8-10 6L2 8" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              <span>Lunari Mail</span>
+              <span class="domain-pill" id="domainPill">@lunarihcf.cc</span>
+            </div>
+            <div class="brand-sub">
+              <span class="status-dot" id="statusDot"></span>
+              <span id="statusText">Conectando...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="toggle-chip" title="Actualizar bandeja automáticamente cada 5 segundos">
+            <input type="checkbox" id="autoRefreshToggle" checked />
+            <span>Auto 5s</span>
+          </label>
+
+          <button class="btn btn-ghost" id="refreshBtn" title="Actualizar ahora">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+            <span class="hide-sm">Actualizar</span>
+          </button>
+
+          <button class="btn btn-ghost" id="adminToggleBtn" title="Ver todos los correos guardados para siempre (incluye expirados y borrados)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span id="adminToggleLabel">Historial Admin</span>
+          </button>
+
+          <button class="btn btn-ghost" id="testEmailBtn" title="Enviar un correo de prueba a la casilla actual">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+            <span class="hide-sm">Prueba</span>
+          </button>
+
+          <button class="btn btn-ghost btn-icon" id="settingsBtn" title="Configurar URL del Worker">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+          </button>
+
+          <button class="btn btn-ghost btn-icon hidden" id="logoutBtn" title="Cerrar sesión">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ADDRESS GENERATOR BAR -->
+      <section class="generator-card">
+        <div class="generator-main">
+          <div class="active-address-box">
+            <span class="label-tiny">Casilla activa</span>
+            <div class="address-row">
+              <code class="active-address" id="activeAddressDisplay">cargando@lunarihcf.cc</code>
+              <button class="btn btn-primary" id="copyAddressBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copiar</span>
+              </button>
+              <button class="btn btn-secondary" id="randomAddressBtn" title="Generar nueva casilla aleatoria">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="16 3 21 3 21 8" />
+                  <line x1="4" y1="20" x2="21" y2="3" />
+                  <polyline points="21 16 21 21 16 21" />
+                  <line x1="15" y1="15" x2="21" y2="21" />
+                  <line x1="4" y1="4" x2="9" y2="9" />
+                </svg>
+                <span>Nueva aleatoria</span>
+              </button>
+            </div>
+          </div>
+
+          <form class="custom-address-form" id="customAddressForm">
+            <span class="label-tiny">Crear o abrir casilla personalizada</span>
+            <div class="custom-input-group">
+              <input
+                type="text"
+                id="customPrefixInput"
+                placeholder="ej: discord, ventas, prueba"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="64"
+              />
+              <span class="domain-suffix" id="domainSuffix">@lunarihcf.cc</span>
+              <button type="submit" class="btn btn-secondary">Usar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MAIN 3-COLUMN WORKSPACE -->
+      <main class="workspace">
+        <!-- LEFT SIDEBAR: INBOXES -->
+        <aside class="panel inboxes-panel">
+          <div class="panel-header">
+            <h2>Casillas</h2>
+            <span class="badge" id="inboxCountBadge">0</span>
+          </div>
+
+          <div class="inbox-list" id="inboxList">
+            <!-- Populated dynamically -->
+          </div>
+        </aside>
+
+        <!-- MIDDLE COLUMN: MESSAGES -->
+        <section class="panel messages-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="messagesHeaderTitle">Bandeja</h2>
+              <span class="badge" id="messagesCountBadge">0</span>
+            </div>
+            <button
+              class="btn btn-danger-ghost btn-sm hidden"
+              id="clearInboxBtn"
+              title="Borrar todos los correos de esta casilla"
+            >
+              Vaciar
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Buscar por asunto, remitente o código..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="message-list" id="messageList">
+            <div class="empty-state">
+              <p>Todavía no hay correos en esta casilla.</p>
+              <span>Los correos nuevos aparecen automáticamente cada 5 segundos.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: EMAIL READER -->
+        <section class="panel reader-panel" id="readerPanel">
+          <div class="empty-state reader-empty" id="readerEmpty">
+            <div class="empty-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" />
+                <path d="m22 8-10 6L2 8" />
+              </svg>
+            </div>
+            <h3>Seleccioná un correo</h3>
+            <p>
+              Copiá tu dirección <strong>@lunarihcf.cc</strong> arriba y usala donde quieras.
+              Cuando llegue un mensaje, hacé clic para leerlo acá de forma segura.
+            </p>
+          </div>
+
+          <div class="reader-content hidden" id="readerContent">
+            <div class="reader-header">
+              <div class="reader-header-top">
+                <button class="btn btn-ghost btn-sm mobile-only" id="backToListBtn">← Volver</button>
+                <div class="reader-actions">
+                  <div class="segmented" role="tablist">
+                    <button class="seg-btn active" id="viewHtmlBtn" type="button">HTML</button>
+                    <button class="seg-btn" id="viewTextBtn" type="button">Texto</button>
+                  </div>
+                  <button class="btn btn-danger-ghost btn-sm" id="deleteEmailBtn" title="Eliminar correo">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+
+              <h1 class="reader-subject" id="readerSubject">Sin asunto</h1>
+
+              <div class="reader-meta">
+                <div><span class="meta-label">De:</span> <span id="readerFrom">-</span></div>
+                <div><span class="meta-label">Para:</span> <code id="readerTo">-</code></div>
+                <div><span class="meta-label">Recibido:</span> <span id="readerDate">-</span></div>
+              </div>
+
+              <div class="otp-banner hidden" id="readerOtpBanner">
+                <div>
+                  <span class="otp-label">Código detectado</span>
+                  <code class="otp-value" id="readerOtpValue">000000</code>
+                </div>
+                <button class="btn btn-primary btn-sm" id="copyOtpBtn" type="button">
+                  Copiar código
+                </button>
+              </div>
+
+              <div class="attachments-bar hidden" id="readerAttachments"></div>
+            </div>
+
+            <div class="reader-body-wrap">
+              <iframe
+                id="emailHtmlFrame"
+                class="email-iframe"
+                sandbox="allow-popups allow-popups-to-escape-sandbox"
+                referrerpolicy="no-referrer"
+                title="Contenido HTML del correo"
+              ></iframe>
+              <pre id="emailTextPre" class="email-text hidden"></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL: API SETTINGS -->
+    <div class="modal-backdrop hidden" id="settingsModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Configuración del Backend (Cloudflare)</h3>
+          <button class="btn btn-ghost btn-icon" id="closeSettingsBtn" aria-label="Cerrar">✕</button>
+        </div>
+        <p class="modal-desc">
+          Ingresá la URL de tu Cloudflare Worker (por ejemplo:
+          <code>https://lunari-temp-mail-api.tu-usuario.workers.dev</code>).
+        </p>
+        <form id="settingsForm" class="modal-form">
+          <label class="field">
+            <span>URL del Cloudflare Worker</span>
+            <input
+              type="url"
+              id="apiUrlInput"
+              placeholder="https://lunari-temp-mail-api.tu-subdominio.workers.dev"
+              required
+            />
+          </label>
+          <div class="modal-error hidden" id="settingsError"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="cancelSettingsBtn">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar y conectar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: PRIVATE ACCESS PASSWORD -->
+    <div class="modal-backdrop hidden" id="authModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Acceso Privado · Lunari Mail</h3>
+        </div>
+        <p class="modal-desc">
+          Este buzón es propietario y está protegido con contraseña maestra.
+        </p>
+        <form id="authForm" class="modal-form">
+          <label class="field">
+            <span>Contraseña de acceso</span>
+            <input
+              type="password"
+              id="authPasswordInput"
+              placeholder="Ingresá tu contraseña maestra"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="rememberAuthCheckbox" checked />
+            <span>Recordar en este navegador</span>
+          </label>
+          <div class="modal-error hidden" id="authError"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="authSettingsBtn">Cambiar API</button>
+            <button type="submit" class="btn btn-primary" id="authSubmitBtn">Entrar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: ADMIN KEY -->
+    <div class="modal-backdrop hidden" id="adminModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>Modo Historial Admin</h3>
+          <button class="btn btn-ghost btn-icon" id="closeAdminModalBtn" aria-label="Cerrar">✕</button>
+        </div>
+        <p class="modal-desc">
+          Ingresá la clave de administrador para ver el historial permanente (correos expirados y eliminados).
+        </p>
+        <form id="adminForm" class="modal-form">
+          <label class="field">
+            <span>Clave de administrador</span>
+            <input
+              type="password"
+              id="adminKeyInput"
+              placeholder="Clave ADMIN_KEY"
+              required
+            />
+          </label>
+          <div class="modal-error hidden" id="adminError"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" id="cancelAdminModalBtn">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="adminSubmitBtn">Activar Admin</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
