@@ -14,7 +14,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=2" />
   </head>
   <body>
     <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
@@ -283,22 +283,33 @@
       </div>
     </div>
 
-    <!-- MODAL: PRIVATE ACCESS PASSWORD -->
+    <!-- MODAL: PRIVATE ACCESS LOGIN -->
     <div class="modal-backdrop hidden" id="authModal">
       <div class="modal-card">
         <div class="modal-head">
           <h3>Acceso Privado · Lunari Mail</h3>
         </div>
         <p class="modal-desc">
-          Este buzón es propietario y está protegido con contraseña maestra.
+          Este buzón es propietario. Ingresá tu usuario y contraseña para continuar.
         </p>
         <form id="authForm" class="modal-form">
+          <label class="field" id="authUsernameField">
+            <span>Usuario</span>
+            <input
+              type="text"
+              id="authUsernameInput"
+              placeholder="Ingresá tu usuario"
+              autocomplete="username"
+              spellcheck="false"
+              required
+            />
+          </label>
           <label class="field">
-            <span>Contraseña de acceso</span>
+            <span>Contraseña</span>
             <input
               type="password"
               id="authPasswordInput"
-              placeholder="Ingresá tu contraseña maestra"
+              placeholder="Ingresá tu contraseña"
               autocomplete="current-password"
               required
             />
@@ -348,7 +359,7 @@
     <!-- TOAST -->
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    <script src="./config.js"></script>
-    <script src="./app.js"></script>
+    <script src="./config.js?v=2"></script>
+    <script src="./app.js?v=2"></script>
   </body>
 </html>

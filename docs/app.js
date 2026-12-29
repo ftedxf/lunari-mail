@@ -24,7 +24,8 @@
     apiBaseUrl: '',
     domain: (config.DEFAULT_DOMAIN || 'lunarihcf.cc').toLowerCase(),
     authRequired: false,
-    authToken: '',
+    usernameRequired: false,
+    authHeaderValue: '',
     adminKeyRequired: false,
     adminKey: '',
     adminMode: false,
@@ -98,6 +99,8 @@
 
     authModal: document.getElementById('authModal'),
     authForm: document.getElementById('authForm'),
+    authUsernameField: document.getElementById('authUsernameField'),
+    authUsernameInput: document.getElementById('authUsernameInput'),
     authPasswordInput: document.getElementById('authPasswordInput'),
     rememberAuthCheckbox: document.getElementById('rememberAuthCheckbox'),
     authError: document.getElementById('authError'),
@@ -163,10 +166,11 @@
     const savedApi = localStorage.getItem(STORAGE_KEYS.API_URL) || '';
     state.apiBaseUrl = (savedApi || config.API_BASE_URL || '').trim().replace(/\/+$/, '');
 
-    state.authToken =
+    const storedAuth =
       localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN) ||
       sessionStorage.getItem(STORAGE_KEYS.AUTH_TOKEN) ||
       '';
+    state.authHeaderValue = storedAuth;
     state.adminKey = localStorage.getItem(STORAGE_KEYS.ADMIN_KEY) || '';
     state.adminMode = localStorage.getItem(STORAGE_KEYS.ADMIN_MODE) === '1';
 
@@ -221,10 +225,18 @@
     els.statusText.textContent = text;
   }
 
+  function encodeBasicAuth(username, password) {
+    const raw = `${username}:${password}`;
+    const bytes = new TextEncoder().encode(raw);
+    let binary = '';
+    for (const b of bytes) binary += String.fromCharCode(b);
+    return `Basic ${btoa(binary)}`;
+  }
+
   function authHeaders() {
     const headers = { 'Content-Type': 'application/json' };
-    if (state.authToken) {
-      headers.Authorization = `Bearer ${state.authToken}`;
+    if (state.authHeaderValue) {
+      headers.Authorization = state.authHeaderValue;
     }
     if (state.adminKey) {
       headers['X-Admin-Key'] = state.adminKey;
@@ -271,6 +283,8 @@
   }
 
   function openAuthModal(errorMessage = '') {
+    els.authUsernameField.classList.toggle('hidden', !state.usernameRequired);
+    els.authUsernameInput.required = state.usernameRequired;
     if (errorMessage) {
       els.authError.textContent = errorMessage;
       els.authError.classList.remove('hidden');
@@ -278,7 +292,13 @@
       els.authError.classList.add('hidden');
     }
     els.authModal.classList.remove('hidden');
-    setTimeout(() => els.authPasswordInput.focus(), 50);
+    setTimeout(() => {
+      if (state.usernameRequired) {
+        els.authUsernameInput.focus();
+      } else {
+        els.authPasswordInput.focus();
+      }
+    }, 50);
   }
 
   function closeAuthModal() {
@@ -311,6 +331,7 @@
       }
 
       state.authRequired = Boolean(cfg.authRequired);
+      state.usernameRequired = Boolean(cfg.usernameRequired);
       state.adminKeyRequired = Boolean(cfg.adminKeyRequired);
       if (state.adminMode && state.adminKeyRequired && !state.adminKey) {
         state.adminMode = false;
@@ -320,8 +341,8 @@
       updateDomainUI();
 
       if (state.authRequired) {
-        if (!state.authToken) {
-          setConnectionStatus('', 'Requiere contraseña');
+        if (!state.authHeaderValue) {
+          setConnectionStatus('', 'Requiere inicio de sesión');
           openAuthModal();
           return;
         }
@@ -330,11 +351,11 @@
           headers: authHeaders(),
         });
         if (!verifyRes.ok) {
-          state.authToken = '';
+          state.authHeaderValue = '';
           localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
           sessionStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
-          setConnectionStatus('', 'Requiere contraseña');
-          openAuthModal('Tu sesión expiró o la contraseña cambió.');
+          setConnectionStatus('', 'Requiere inicio de sesión');
+          openAuthModal('Iniciá sesión con tu usuario y contraseña.');
           return;
         }
       }
@@ -951,8 +972,13 @@
 
     els.authForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const user = els.authUsernameInput.value.trim();
       const pwd = els.authPasswordInput.value.trim();
-      if (!pwd) return;
+      if (!pwd || (state.usernameRequired && !user)) return;
+
+      const headerVal = state.usernameRequired
+        ? encodeBasicAuth(user, pwd)
+        : `Bearer ${pwd}`;
 
       els.authSubmitBtn.disabled = true;
       els.authError.classList.add('hidden');
@@ -961,20 +987,20 @@
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${pwd}`,
+            Authorization: headerVal,
           },
         });
         if (!res.ok) {
-          els.authError.textContent = 'Contraseña incorrecta.';
+          els.authError.textContent = 'Usuario o contraseña incorrectos.';
           els.authError.classList.remove('hidden');
           return;
         }
-        state.authToken = pwd;
+        state.authHeaderValue = headerVal;
         if (els.rememberAuthCheckbox.checked) {
-          localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, pwd);
+          localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, headerVal);
           sessionStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
         } else {
-          sessionStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, pwd);
+          sessionStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, headerVal);
           localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
         }
         closeAuthModal();
@@ -991,11 +1017,13 @@
     });
 
     els.logoutBtn.addEventListener('click', () => {
-      state.authToken = '';
+      state.authHeaderValue = '';
       localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
       sessionStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
       stopPolling();
       state.emails = [];
+      state.serverInboxes = [];
+      renderInboxes();
       renderMessages();
       renderReaderEmpty();
       openAuthModal();
